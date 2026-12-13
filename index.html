@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindEase - Mental Wellness</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .mood-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .mood-option {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #f5f5f5;
+        }
+
+        .mood-option:has(input:checked) {
+            background: #d9f5df;
+            border-color: #269653;
+        }
+
+        .mood-option input {
+            margin-right: 8px;
+        }
+
+        #journal {
+            width: 100%;
+            min-height: 120px;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌿 MindEase</h1>
+    <p>Your Mental Wellness and Support Companion</p>
+    <p>Take care of your mind. You matter!</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#mood">Mood Journal</a>
+    <a href="#breathing">Breathing</a>
+    <a href="#assessment">Assessment</a>
+    <a href="#support">Support</a>
+</nav>
+
+<section id="home">
+    <h2>Welcome to MindEase 💚</h2>
+    <p>
+        Mental health is as important as physical health.
+        MindEase helps students and professionals manage
+        stress and improve emotional wellness.
+    </p>
+
+    <h3>Today's Wellness Tip</h3>
+    <p id="tip">Take a break and drink some water!</p>
+    <button onclick="newTip()">New Tip</button>
+</section>
+
+<section id="mood">
+    <h2>😊 Mood Journal</h2>
+    <p>How are you feeling today?</p>
+    <p>Select one or more moods that describe your feelings.</p>
+
+    <div class="mood-options">
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Happy"> 😊 Happy
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Sad"> 😢 Sad
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Stressed"> 😣 Stressed
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Calm"> 😌 Calm
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Angry"> 😠 Angry
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Anxious"> 😟 Anxious
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Excited"> 🤩 Excited
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Lonely"> 🥺 Lonely
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Confused"> 😕 Confused
+        </label>
+
+        <label class="mood-option">
+            <input type="checkbox" name="mood" value="Grateful"> 🙏 Grateful
+        </label>
+    </div>
+
+    <button onclick="checkMood()">Submit Mood</button>
+    <p id="moodResult"></p>
+
+    <h3>Write Your Thoughts</h3>
+    <textarea id="journal"
+        placeholder="Write your feelings and thoughts here..."></textarea>
+
+    <br><br>
+
+    <button onclick="saveJournal()">Save Journal</button>
+    <button onclick="clearJournal()">Clear Journal</button>
+
+    <p id="saved"></p>
+</section>
+
+<section id="breathing">
+    <h2>🧘 Guided Breathing</h2>
+    <p>Take a moment to relax.</p>
+
+    <h2 id="breath">Ready to Relax?</h2>
+    <button onclick="startBreathing()">Start Breathing</button>
+</section>
+
+<section id="assessment">
+    <h2>📝 Wellness Self Assessment</h2>
+
+    <p>How often do you feel stressed?</p>
+    <select id="stress">
+        <option value="">Choose</option>
+        <option value="1">Rarely</option>
+        <option value="2">Sometimes</option>
+        <option value="3">Often</option>
+        <option value="4">Very Often</option>
+    </select>
+
+    <p>How is your sleep?</p>
+    <select id="sleep">
+        <option value="">Choose</option>
+        <option value="1">Good</option>
+        <option value="2">Average</option>
+        <option value="3">Poor</option>
+    </select>
+
+    <button onclick="assessment()">Check Result</button>
+    <p id="result"></p>
+    <small>This is a wellness check, not a medical diagnosis.</small>
+</section>
+
+<section id="support">
+    <h2>🤝 Support and Guidance</h2>
+    <p>Talking to someone can make a difference.</p>
+
+    <h3>Get Support</h3>
+    <p>Talk to a trusted person or college counsellor.</p>
+    <p>Seek help from a qualified mental health professional.</p>
+
+    <h3>Emergency Contacts - India</h3>
+    <p>Emergency Services: 112</p>
+    <p>Tele-MANAS: 14416</p>
+</section>
+
+<section id="privacy">
+    <h2>🔒 Privacy Controls</h2>
+    <p>Your journal is stored locally in this browser.</p>
+    <p>Avoid writing sensitive personal information.</p>
+    <button onclick="clearJournal()">Delete My Journal</button>
+</section>
+
+<footer>
+    <p>MindEase © 2026</p>
+    <p>Your mental wellness matters 💚</p>
+</footer>
+
+<script>
+
+// MULTIPLE MOOD SELECTION
+function checkMood() {
+
+    let selectedMoods = Array.from(
+        document.querySelectorAll('input[name="mood"]:checked')
+    ).map(checkbox => checkbox.value);
+
+    let thoughts = document.getElementById("journal").value;
+
+    if (selectedMoods.length === 0) {
+        alert("Please select at least one mood!");
+        return;
+    }
+
+    if (!thoughts.trim()) {
+        alert("Please share your thoughts!");
+        return;
+    }
+
+    document.getElementById("moodResult").innerText =
+        "Selected Moods: " + selectedMoods.join(", ");
+
+    fetch("/api/mood", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+            mood: selectedMoods.join(", "),
+            thoughts: thoughts
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+        return response.text();
+    })
+    .then(data => {
+        document.getElementById("moodResult").innerText = data;
+    })
+    .catch(() => {
+        document.getElementById("moodResult").innerText =
+            "Moods selected! Unable to connect to Java server.";
+    });
+}
+
+
+// SAVE JOURNAL
+function saveJournal() {
+
+    let selectedMoods = Array.from(
+        document.querySelectorAll('input[name="mood"]:checked')
+    ).map(checkbox => checkbox.value);
+
+    let entry = {
+        moods: selectedMoods,
+        thoughts: document.getElementById("journal").value
+    };
+
+    localStorage.setItem("journal", JSON.stringify(entry));
+
+    document.getElementById("saved").innerText =
+        "Journal saved successfully!";
+}
+
+
+// CLEAR JOURNAL
+function clearJournal() {
+
+    localStorage.removeItem("journal");
+
+    document.getElementById("journal").value = "";
+
+    document.querySelectorAll('input[name="mood"]').forEach(
+        checkbox => checkbox.checked = false
+    );
+
+    document.getElementById("saved").innerText =
+        "Journal cleared!";
+
+    document.getElementById("moodResult").innerText = "";
+}
+
+
+// LOAD SAVED JOURNAL
+function loadJournal() {
+
+    let saved = localStorage.getItem("journal");
+
+    if (!saved) return;
+
+    try {
+        let entry = JSON.parse(saved);
+
+        document.getElementById("journal").value =
+            entry.thoughts || "";
+
+        (entry.moods || []).forEach(mood => {
+            let checkbox = document.querySelector(
+                'input[name="mood"][value="' + mood + '"]'
+            );
+
+            if (checkbox) checkbox.checked = true;
+        });
+    } catch (error) {
+        // Ignore invalid saved data.
+    }
+}
+
+
+// WELLNESS TIP
+function newTip() {
+
+    let tips = [
+        "Take a short break.",
+        "Drink enough water.",
+        "Practice gratitude.",
+        "Get enough sleep.",
+        "Talk to someone you trust."
+    ];
+
+    let i = Math.floor(Math.random() * tips.length);
+
+    document.getElementById("tip").innerText = tips[i];
+}
+
+
+// GUIDED BREATHING
+function startBreathing() {
+
+    let messages = [
+        "Breathe In 🌿",
+        "Hold Gently...",
+        "Breathe Out 😌"
+    ];
+
+    let i = 0;
+
+    let display = document.getElementById("breath");
+
+    display.innerText = messages[i];
+
+    let timer = setInterval(function() {
+
+        i++;
+
+        if (i < messages.length) {
+
+            display.innerText = messages[i];
+
+        } else {
+
+            clearInterval(timer);
+
+            display.innerText = "Well Done! 💚";
+        }
+
+    }, 4000);
+}
+
+
+// WELLNESS ASSESSMENT
+function assessment() {
+
+    let stress = document.getElementById("stress").value;
+
+    let sleep = document.getElementById("sleep").value;
+
+    if (!stress || !sleep) {
+        alert("Please answer both questions!");
+        return;
+    }
+
+    let total = Number(stress) + Number(sleep);
+
+    let message = "";
+
+    if (total <= 3) {
+
+        message = "Your answers suggest positive wellness habits.";
+
+    } else if (total <= 5) {
+
+        message = "Try relaxation and healthy daily routines.";
+
+    } else {
+
+        message = "Consider talking to a trusted person or counsellor.";
+    }
+
+    document.getElementById("result").innerText = message;
+}
+
+
+// LOAD JOURNAL WHEN PAGE OPENS
+loadJournal();
+
+</script>
+
+</body>
+</html>
+
